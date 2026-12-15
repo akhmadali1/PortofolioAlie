@@ -13,10 +13,16 @@ A three-page CV built as a single web page that looks like a Word document on pa
 
 No framework, no build step.
 
+## Editing notes
+- **Cursor effects:** change `CURSOR_CONFIG` at the top of `script.js` (number of cursors, labels, colours, text cursors, `onTouch`).
+- **After editing `style.css` or `script.js`:** bump `?v=` on both links in `index.html` (e.g. `v=4` → `v=5`) so visitors don't get a cached old file mixed with a new one.
+- **Content Security Policy:** `index.html` allows only scripts and styles from this site, plus Google Fonts. Inline `<script>` code, `style="..."` attributes and `onclick=`-style handlers are blocked: put styles in `style.css` (as a class) and code in `script.js`. If you add another external service, add its domain to the CSP `<meta>` tag.
+- **Reduce Motion:** visitors who turn on reduced motion (e.g. iOS Settings → Accessibility → Motion) get no animations, on purpose.
+
 ## Run locally
 ```sh
-python3 -m http.server 3000
-# open http://localhost:3000
+python3 -m http.server 3100
+# open http://localhost:3100
 ```
 
 ## Print / PDF

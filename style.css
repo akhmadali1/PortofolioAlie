@@ -1,84 +1,325 @@
-:root{--blue:#3b82f6;--link:#0563c1}
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:#d9dadd;background-image:radial-gradient(#c8c9cd 1px,transparent 1px);background-size:22px 22px;font-family:'Carlito','Calibri','Segoe UI',Arial,sans-serif;font-size:15px;line-height:1.35;color:#000;padding:28px 0 60px;overflow-x:hidden}
-body.has-fx,body.has-fx a{cursor:none}
-a{color:var(--link);text-decoration:underline}
-.paper{width:min(880px,94vw);margin:0 auto 34px;background:#fff;padding:54px 62px 58px;box-shadow:0 1px 2px rgba(0,0,0,.12),0 18px 50px rgba(0,0,0,.18);position:relative}
-.paper::after{content:attr(data-page);position:absolute;right:20px;bottom:12px;font:500 9px 'JetBrains Mono',monospace;color:#aaa;letter-spacing:.1em}
-@media(max-width:640px){.paper{padding:30px 22px 40px;font-size:14px}}
-header{text-align:center;margin-bottom:12px}
-h1{font:700 32px/1.1 'Carlito','Arial',sans-serif;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px;display:inline-block;margin-bottom:4px}
-header p{font-size:14px;line-height:1.4}
-h2{font:700 15px 'Carlito','Arial',sans-serif;text-transform:uppercase;padding-bottom:2px;margin:16px 0 7px;position:relative}
-h2::after{content:"";position:absolute;left:0;bottom:0;height:1.5px;width:100%;background:#000;transform-origin:left;transform:scaleX(0);transition:transform .9s cubic-bezier(.2,.7,.2,1)}
-.in h2::after,h2.in::after{transform:scaleX(1)}
-p.j{text-align:justify}
-.row{display:flex;justify-content:space-between;gap:16px}
-.row span:last-child{text-align:right;white-space:nowrap}
-@media(max-width:640px){.row{flex-direction:column;gap:0}.row span:last-child{text-align:left;white-space:normal}}
-ul{list-style:none;margin:2px 0 3px 4px}
-li{position:relative;padding-left:22px}
-li::before{content:"•";position:absolute;left:6px}
-.tp{margin-top:2px}
-.item{margin-bottom:12px;padding:3px 4px;margin-left:-4px;margin-right:-4px;border-radius:2px;transition:background .3s}
-.item:hover{background:rgba(59,130,246,.05)}
-.sk{margin-bottom:5px}
-/* build-in animation: wipe left to right, staggered */
-.b{-webkit-clip-path:inset(-3px 100% -3px -2px);clip-path:inset(-3px 100% -3px -2px);transition:-webkit-clip-path .8s cubic-bezier(.2,.7,.2,1),clip-path .8s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--i,0)*70ms)}
-.b.in{-webkit-clip-path:inset(-3px -6px -3px -2px);clip-path:inset(-3px -6px -3px -2px)}
-@media(prefers-reduced-motion:reduce){.b{-webkit-clip-path:none;clip-path:none;transition:none}h2::after{transform:none;transition:none}}
-/* ===== FX layer ===== */
-#fx{position:fixed;inset:0;z-index:100;pointer-events:none;overflow:hidden}
-.cur{position:absolute;left:0;top:0;will-change:transform}
-.cur svg{display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
-.cur .tag{position:absolute;left:14px;top:18px;font:500 10px 'JetBrains Mono',monospace;color:#000;padding:2px 7px;border-radius:3px;white-space:nowrap}
-.cur.me .tag{color:#fff}
-.cur.me svg{transition:transform .15s}.cur.me.down svg{transform:scale(.8)}
-.sel{position:absolute;left:0;top:0;border:1px solid var(--blue);background:rgba(59,130,246,.07);opacity:0;will-change:transform,width,height}
-.sel i{position:absolute;width:7px;height:7px;background:#fff;border:1px solid var(--blue)}
-.sel i:nth-child(1){left:-4px;top:-4px}.sel i:nth-child(2){right:-4px;top:-4px}.sel i:nth-child(3){left:-4px;bottom:-4px}.sel i:nth-child(4){right:-4px;bottom:-4px}
-.sel b{position:absolute;left:50%;top:100%;transform:translate(-50%,8px);background:var(--blue);color:#fff;font:500 10px 'JetBrains Mono',monospace;padding:2px 7px;border-radius:3px;white-space:nowrap}
-.ibeam{position:absolute;left:0;top:0;width:2px;height:20px;background:#111;transition:transform 1.4s cubic-bezier(.3,.7,.2,1);animation:blink .9s steps(2) infinite}
-.ibeam::before,.ibeam::after{content:"";position:absolute;left:-3px;width:8px;height:1px;background:#111}.ibeam::before{top:0}.ibeam::after{bottom:0}
-.ibeam span{position:absolute;left:8px;top:-14px;font:500 9px 'JetBrains Mono',monospace;background:#111;color:#fff;padding:1px 5px;border-radius:2px}
-@keyframes blink{50%{opacity:0}}
-.ring{width:34px;height:34px;margin:-17px 0 0 -17px;border:1.5px solid currentColor;border-radius:50%;animation:ring .6s ease-out forwards}
-@keyframes ring{from{transform:scale(.2);opacity:1}to{transform:scale(1.6);opacity:0}}
-.xh{position:absolute;font:14px 'JetBrains Mono',monospace;color:#000;opacity:.3}
+/* =====================================================================
+   CV as a Word document on paper sheets
+   1. Tokens & base    4. Build-in animation   7. Print
+   2. Paper sheet      5. Effects layer
+   3. Document content 6. Responsive
+   ===================================================================== */
 
-/* ===== Responsive ===== */
-header a{overflow-wrap:anywhere}
-@media(max-width:900px){.paper{padding:44px 40px 50px}}
-@media(max-width:640px){
-  body{padding:12px 0 28px;background-size:18px 18px}
-  .paper{width:calc(100vw - 16px);margin-bottom:16px;padding:28px 18px 38px}
-  h1{font-size:26px}
-  header p{font-size:13px}
-  h2{margin-top:14px}
-  p.j{text-align:left}
-  li{padding-left:16px}li::before{left:2px}
-  ul{margin-left:0}
-  .paper::after{right:12px;bottom:10px}
+/* ---------- 1. Tokens & base ---------- */
+:root {
+  --blue: #3b82f6;            /* selection / own cursor */
+  --link: #0563c1;            /* Word hyperlink blue */
+  --ease-out: cubic-bezier(.2, .7, .2, 1);
+  --font-doc: 'Carlito', 'Calibri', 'Segoe UI', Arial, sans-serif;
+  --font-head: 'Carlito', 'Arial', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
 }
-@media(max-width:360px){h1{font-size:23px}.paper{padding:24px 14px 34px}}
 
-/* ===== Print: clean 3-page A4 CV ===== */
-@media print{
-  @page{size:A4;margin:10mm 12mm}
-  html,body{background:#fff!important}
-  body{padding:0;font-size:10.3pt;line-height:1.28;cursor:auto!important}
-  body.has-fx,body.has-fx a{cursor:auto}
-  #fx,.paper::after{display:none!important}
-  .paper{width:auto;margin:0;padding:0;box-shadow:none;break-after:page;page-break-after:always}
-  .paper:last-of-type{break-after:auto;page-break-after:auto}
-  .b{-webkit-clip-path:none!important;clip-path:none!important;transition:none!important}
-  h2::after{transform:none!important;transition:none!important}
-  h1{font-size:24pt}
-  header p{font-size:10.2pt}
-  h2{font-size:11pt;margin:11px 0 5px;break-after:avoid;page-break-after:avoid}
-  .item{margin-bottom:9px;break-inside:avoid;page-break-inside:avoid}
-  .item:hover{background:none}
-  .row{flex-direction:row}
-  .row span:last-child{text-align:right;white-space:nowrap}
-  a{color:var(--link)}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: #d9dadd;
+  background-image: radial-gradient(#c8c9cd 1px, transparent 1px);
+  background-size: 22px 22px;
+  font-family: var(--font-doc);
+  font-size: 15px;
+  line-height: 1.35;
+  color: #000;
+  padding: 28px 0 60px;
+  overflow-x: hidden;
+}
+
+/* the drawn "Ali" cursor replaces the system one on mouse devices */
+body.has-fx,
+body.has-fx a { cursor: none; }
+
+a { color: var(--link); text-decoration: underline; }
+
+/* ---------- 2. Paper sheet ---------- */
+.paper {
+  width: min(880px, 94vw);
+  margin: 0 auto 34px;
+  background: #fff;
+  padding: 54px 62px 58px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .12), 0 18px 50px rgba(0, 0, 0, .18);
+  position: relative;
+}
+
+/* page number, e.g. "1 / 3" */
+.paper::after {
+  content: attr(data-page);
+  position: absolute;
+  right: 20px;
+  bottom: 12px;
+  font: 500 9px var(--font-mono);
+  color: #aaa;
+  letter-spacing: .1em;
+}
+
+/* ---------- 3. Document content ---------- */
+header { text-align: center; margin-bottom: 12px; }
+
+h1 {
+  font: 700 32px/1.1 var(--font-head);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1.5px;
+  display: inline-block;
+  margin-bottom: 4px;
+}
+
+header p { font-size: 14px; line-height: 1.4; }
+header a { overflow-wrap: anywhere; }
+
+h2 {
+  font: 700 15px var(--font-head);
+  text-transform: uppercase;
+  padding-bottom: 2px;
+  margin: 16px 0 7px;
+  position: relative;
+}
+
+/* section rule that draws itself in when the heading is revealed */
+h2::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 1.5px;
+  width: 100%;
+  background: #000;
+  transform-origin: left;
+  transform: scaleX(0);
+  transition: transform .9s var(--ease-out);
+}
+.in h2::after,
+h2.in::after { transform: scaleX(1); }
+
+p.j { text-align: justify; }
+.thesis { margin-top: 6px; }
+
+/* two-column line: left text, right-aligned place/date */
+.row { display: flex; justify-content: space-between; gap: 16px; }
+.row span:last-child { text-align: right; white-space: nowrap; }
+
+ul { list-style: none; margin: 2px 0 3px 4px; }
+li { position: relative; padding-left: 22px; }
+li::before { content: "•"; position: absolute; left: 6px; }
+
+.tp { margin-top: 2px; }   /* "Tools & Platforms Used" line */
+.sk { margin-bottom: 5px; } /* skills line */
+
+/* job / project block */
+.item {
+  margin-bottom: 12px;
+  padding: 3px 4px;
+  margin-left: -4px;
+  margin-right: -4px;
+  border-radius: 2px;
+  transition: background .3s;
+}
+.item:hover { background: rgba(59, 130, 246, .05); }
+
+/* ---------- 4. Build-in animation ----------
+   script.js adds .b to every line (with --i = its index in its block)
+   and .in once it scrolls into view: the line wipes in left to right.
+   clip-path (not mask) because Safari animates it reliably. */
+.b {
+  clip-path: inset(-3px 100% -3px -2px);
+  transition: clip-path .8s var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 70ms);
+}
+.b.in { clip-path: inset(-3px -6px -3px -2px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .b { clip-path: none; transition: none; }
+  h2::after { transform: none; transition: none; }
+}
+
+/* ---------- 5. Effects layer (#fx) ----------
+   Fixed, click-through overlay holding the fake collaborator cursors,
+   selection boxes, I-beams, click rings and crosshairs.
+   contain: strict keeps its per-frame changes from touching the document. */
+#fx {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+}
+
+/* cursor: arrow + name tag */
+.cur { position: absolute; left: 0; top: 0; will-change: transform; }
+.cur svg { display: block; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .35)); }
+.cur .tag {
+  position: absolute;
+  left: 14px;
+  top: 18px;
+  font: 500 10px var(--font-mono);
+  color: #000;
+  padding: 2px 7px;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+.cur.me .tag { color: #fff; }
+.cur.me svg { transition: transform .15s; }
+.cur.me.down svg { transform: scale(.8); }
+
+/* selection box with corner handles and a "w × h" label */
+.sel {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border: 1px solid var(--blue);
+  background: rgba(59, 130, 246, .07);
+  opacity: 0;
+  will-change: transform, width, height;
+}
+.sel i {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  background: #fff;
+  border: 1px solid var(--blue);
+}
+.sel i:nth-child(1) { left: -4px; top: -4px; }
+.sel i:nth-child(2) { right: -4px; top: -4px; }
+.sel i:nth-child(3) { left: -4px; bottom: -4px; }
+.sel i:nth-child(4) { right: -4px; bottom: -4px; }
+.sel b {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  transform: translate(-50%, 8px);
+  background: var(--blue);
+  color: #fff;
+  font: 500 10px var(--font-mono);
+  padding: 2px 7px;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+
+/* blinking text cursor (I-beam) with a label */
+.ibeam {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 2px;
+  height: 20px;
+  background: #111;
+  transition: transform 1.4s cubic-bezier(.3, .7, .2, 1);
+  animation: blink .9s steps(2) infinite;
+}
+.ibeam::before,
+.ibeam::after {
+  content: "";
+  position: absolute;
+  left: -3px;
+  width: 8px;
+  height: 1px;
+  background: #111;
+}
+.ibeam::before { top: 0; }
+.ibeam::after { bottom: 0; }
+.ibeam span {
+  position: absolute;
+  left: 8px;
+  top: -14px;
+  font: 500 9px var(--font-mono);
+  background: #111;
+  color: #fff;
+  padding: 1px 5px;
+  border-radius: 2px;
+}
+@keyframes blink { 50% { opacity: 0; } }
+
+/* click ring */
+.ring-at { position: absolute; left: 0; top: 0; }
+.ring {
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  animation: ring .6s ease-out forwards;
+}
+@keyframes ring {
+  from { transform: scale(.2); opacity: 1; }
+  to { transform: scale(1.6); opacity: 0; }
+}
+
+/* faint "+" crosshair marks */
+.xh {
+  position: absolute;
+  font: 14px var(--font-mono);
+  color: #000;
+  opacity: .3;
+}
+
+/* ---------- 6. Responsive ---------- */
+@media (max-width: 900px) {
+  .paper { padding: 44px 40px 50px; }
+}
+
+@media (max-width: 640px) {
+  body { padding: 12px 0 28px; background-size: 18px 18px; }
+  .paper {
+    width: calc(100vw - 16px);
+    margin-bottom: 16px;
+    padding: 28px 18px 38px;
+    font-size: 14px;
+  }
+  .paper::after { right: 12px; bottom: 10px; }
+  h1 { font-size: 26px; }
+  header p { font-size: 13px; }
+  h2 { margin-top: 14px; }
+  p.j { text-align: left; }
+  .row { flex-direction: column; gap: 0; }
+  .row span:last-child { text-align: left; white-space: normal; }
+  ul { margin-left: 0; }
+  li { padding-left: 16px; }
+  li::before { left: 2px; }
+}
+
+@media (max-width: 360px) {
+  h1 { font-size: 23px; }
+  .paper { padding: 24px 14px 34px; }
+}
+
+/* ---------- 7. Print: clean 3-page A4 CV ---------- */
+@media print {
+  @page { size: A4; margin: 10mm 12mm; }
+
+  html, body { background: #fff !important; }
+  body { padding: 0; font-size: 10.3pt; line-height: 1.28; cursor: auto !important; }
+  body.has-fx, body.has-fx a { cursor: auto; }
+
+  #fx, .paper::after { display: none !important; }
+
+  /* one sheet = one printed page */
+  .paper {
+    width: auto;
+    margin: 0;
+    padding: 0;
+    box-shadow: none;
+    break-after: page;
+  }
+  .paper:last-of-type { break-after: auto; }
+
+  /* show everything fully revealed, no motion */
+  .b { clip-path: none !important; transition: none !important; }
+  h2::after { transform: none !important; transition: none !important; }
+
+  h1 { font-size: 24pt; }
+  header p { font-size: 10.2pt; }
+  h2 { font-size: 11pt; margin: 11px 0 5px; break-after: avoid; }
+  .item { margin-bottom: 9px; break-inside: avoid; }
+  .item:hover { background: none; }
+
+  /* keep the two-column rows even when printing from a phone */
+  .row { flex-direction: row; }
+  .row span:last-child { text-align: right; white-space: nowrap; }
+
+  a { color: var(--link); }
 }
