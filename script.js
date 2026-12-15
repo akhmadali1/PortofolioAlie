@@ -1,3 +1,13 @@
+/* ================= CURSOR SETTINGS: edit these ================= */
+const CURSOR_CONFIG = {
+  count: 4,                 // how many ghost cursors roam the page (0 = none)
+  names: ['Go', 'Java', 'Vue', 'SQL'],   // label on each cursor; repeats if count is larger
+  colors: ['#ef4444', '#facc15', '#fb923c', '#06b6d4'], // repeats if count is larger
+  me: 'Ali',                // label on your own (blue) cursor
+  textCursors: ['Edit', 'Type'],   // blinking I-beams: one per label ([] = none)
+};
+/* ================================================================ */
+
 (() => {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
@@ -19,7 +29,7 @@
   const mkCursor = (color, name, cls = '') => { const d = document.createElement('div'); d.className = 'cur ' + cls; d.innerHTML = arrow(color) + `<span class="tag" style="background:${color}">${name}</span>`; fx.appendChild(d); return d; };
   const ring = (x, y, color) => { const w = document.createElement('div'); w.style.cssText = `position:absolute;left:${x}px;top:${y}px;color:${color}`; w.innerHTML = '<div class="ring"></div>'; fx.appendChild(w); setTimeout(() => w.remove(), 650); };
 
-  const me = mkCursor(ME, 'Ali', 'me');
+  const me = mkCursor(ME, CURSOR_CONFIG.me, 'me');
   let mx = W / 2, my = H / 2, cx = mx, cy = my, hoverEl = null;
   addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; }, { passive: true });
   addEventListener('pointerdown', () => { me.classList.add('down'); ring(mx, my, ME); });
@@ -27,9 +37,8 @@
   document.addEventListener('pointerover', e => { const c = e.target.closest?.('.item'); if (c) { hoverEl = c; forceSel(c); } });
   document.addEventListener('pointerout', e => { if (e.target.closest?.('.item') === hoverEl) hoverEl = null; });
 
-  const COLORS = ['#ef4444', '#facc15', '#22c55e', '#d946ef', '#fb923c', '#06b6d4', '#f472b6', '#84cc16'];
-  const NAMES = ['Go', 'Java', 'Spring', 'Gin', 'Vue', 'SQL', 'Docker', 'Kafka'];
-  const ghosts = COLORS.map((c, i) => ({ el: mkCursor(c, NAMES[i]), c, x: rnd(0, W), y: rnd(0, H), tx: rnd(0, W), ty: rnd(0, H), k: rnd(.008, .022), ph: rnd(0, 9), next: 0 }));
+  const { count, names, colors } = CURSOR_CONFIG;
+  const ghosts = Array.from({ length: Math.max(0, count | 0) }, (_, i) => colors[i % colors.length] || '#888').map((c, i) => ({ el: mkCursor(c, names[i % names.length] ?? ''), c, x: rnd(0, W), y: rnd(0, H), tx: rnd(0, W), ty: rnd(0, H), k: rnd(.008, .022), ph: rnd(0, 9), next: 0 }));
   function waypoint(g, now) {
     const r = Math.random(); let x, y;
     if (hoverEl && r < .75) { const b = hoverEl.getBoundingClientRect(); x = rnd(b.left - 30, b.right + 30); y = rnd(b.top - 30, b.bottom + 30); }
@@ -45,7 +54,7 @@
   function forceSel(el) { if (sels.some(s => s.el === el)) return; const s = sels.find(s => !s.el) || sels[0]; s.el = el; s.t0 = performance.now(); s.life = 4000; }
   let nextSel = 0;
 
-  const ibeams = ['Text', 'Edit', 'Type'].map(n => { const d = document.createElement('div'); d.className = 'ibeam'; d.innerHTML = `<span>${n}</span>`; fx.appendChild(d); return d; });
+  const ibeams = CURSOR_CONFIG.textCursors.map(n => { const d = document.createElement('div'); d.className = 'ibeam'; d.innerHTML = `<span>${n}</span>`; fx.appendChild(d); return d; });
   const textEls = $$('li,p.j,.sk');
   function moveBeam(d) { const vis = textEls.filter(visible); if (!vis.length) return; const b = pick(vis).getBoundingClientRect(); d.style.transform = `translate(${b.left + rnd(20, Math.min(b.width, 520))}px,${b.top + rnd(0, Math.max(b.height - 18, 1))}px)`; }
   ibeams.forEach((d, i) => { moveBeam(d); setInterval(() => moveBeam(d), 3500 + i * 1300); });
