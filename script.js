@@ -5,6 +5,7 @@ const CURSOR_CONFIG = {
   colors: ['#ef4444', '#facc15', '#fb923c', '#06b6d4'], // repeats if count is larger
   me: 'Ali',                // label on your own (blue) cursor
   textCursors: ['Edit', 'Type'],   // blinking I-beams: one per label ([] = none)
+  onTouch: true,            // also show the effects on phones/tablets (no mouse); your own cursor stays hidden there
 };
 /* ================================================================ */
 
@@ -15,13 +16,28 @@ const CURSOR_CONFIG = {
   const lines = $$('.paper header>*, .paper h2, .paper p, .paper .row, .paper li');
   const groups = new Map();
   lines.forEach(el => { const g = el.closest('.item') || el.closest('header') || el.parentElement; const n = (groups.get(g) || 0); groups.set(g, n + 1); el.classList.add('b'); el.style.setProperty('--i', Math.min(n, 10)); });
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .15 });
-  lines.forEach(el => io.observe(el));
+  // Reveal by layout position, not IntersectionObserver: the clip-path that hides a line also makes
+  // the observer treat it as invisible, and Safari is unreliable with masked/clipped targets.
+  let pending = lines.slice(), queued = false;
+  const reveal = () => {
+    queued = false; const vh = innerHeight;
+    pending = pending.filter(el => {
+      const b = el.getBoundingClientRect(), shown = Math.min(b.bottom, vh) - Math.max(b.top, 0);
+      if (shown > Math.min(b.height * .15, 24)) { el.classList.add('in'); return false; }
+      return true;
+    });
+    if (!pending.length) { removeEventListener('scroll', schedule); removeEventListener('resize', schedule); }
+  };
+  const schedule = () => { if (!queued) { queued = true; requestAnimationFrame(reveal); } };
+  addEventListener('scroll', schedule, { passive: true });
+  addEventListener('resize', schedule);
+  addEventListener('load', schedule);
+  reveal();
 
   /* ---- FX layer ---- */
   const fine = matchMedia('(pointer:fine)').matches, reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  if (!fine || reduce) return;
-  document.body.classList.add('has-fx');
+  if (reduce || (!fine && !CURSOR_CONFIG.onTouch)) return;
+  if (fine) document.body.classList.add('has-fx');
   const fx = $('#fx'), ME = '#3b82f6';
   let W = innerWidth, H = innerHeight; addEventListener('resize', () => { W = innerWidth; H = innerHeight; });
   const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0];
@@ -30,9 +46,10 @@ const CURSOR_CONFIG = {
   const ring = (x, y, color) => { const w = document.createElement('div'); w.style.cssText = `position:absolute;left:${x}px;top:${y}px;color:${color}`; w.innerHTML = '<div class="ring"></div>'; fx.appendChild(w); setTimeout(() => w.remove(), 650); };
 
   const me = mkCursor(ME, CURSOR_CONFIG.me, 'me');
+  if (!fine) me.style.display = 'none';
   let mx = W / 2, my = H / 2, cx = mx, cy = my, hoverEl = null;
   addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; }, { passive: true });
-  addEventListener('pointerdown', () => { me.classList.add('down'); ring(mx, my, ME); });
+  addEventListener('pointerdown', e => { mx = e.clientX; my = e.clientY; me.classList.add('down'); ring(mx, my, ME); });
   addEventListener('pointerup', () => me.classList.remove('down'));
   document.addEventListener('pointerover', e => { const c = e.target.closest?.('.item'); if (c) { hoverEl = c; forceSel(c); } });
   document.addEventListener('pointerout', e => { if (e.target.closest?.('.item') === hoverEl) hoverEl = null; });

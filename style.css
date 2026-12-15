@@ -24,9 +24,9 @@ li::before{content:"•";position:absolute;left:6px}
 .item:hover{background:rgba(59,130,246,.05)}
 .sk{margin-bottom:5px}
 /* build-in animation: wipe left to right, staggered */
-.b{-webkit-mask:linear-gradient(#000,#000) left/0% 100% no-repeat;mask:linear-gradient(#000,#000) left/0% 100% no-repeat;transition:-webkit-mask-size .8s cubic-bezier(.2,.7,.2,1),mask-size .8s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--i,0)*70ms)}
-.b.in{-webkit-mask-size:101% 100%;mask-size:101% 100%}
-@media(prefers-reduced-motion:reduce){.b{-webkit-mask:none;mask:none;transition:none}h2::after{transform:none;transition:none}}
+.b{-webkit-clip-path:inset(-3px 100% -3px -2px);clip-path:inset(-3px 100% -3px -2px);transition:-webkit-clip-path .8s cubic-bezier(.2,.7,.2,1),clip-path .8s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--i,0)*70ms)}
+.b.in{-webkit-clip-path:inset(-3px -6px -3px -2px);clip-path:inset(-3px -6px -3px -2px)}
+@media(prefers-reduced-motion:reduce){.b{-webkit-clip-path:none;clip-path:none;transition:none}h2::after{transform:none;transition:none}}
 /* ===== FX layer ===== */
 #fx{position:fixed;inset:0;z-index:100;pointer-events:none;overflow:hidden}
 .cur{position:absolute;left:0;top:0;will-change:transform}
@@ -71,7 +71,7 @@ header a{overflow-wrap:anywhere}
   #fx,.paper::after{display:none!important}
   .paper{width:auto;margin:0;padding:0;box-shadow:none;break-after:page;page-break-after:always}
   .paper:last-of-type{break-after:auto;page-break-after:auto}
-  .b{-webkit-mask:none!important;mask:none!important;transition:none!important}
+  .b{-webkit-clip-path:none!important;clip-path:none!important;transition:none!important}
   h2::after{transform:none!important;transition:none!important}
   h1{font-size:24pt}
   header p{font-size:10.2pt}
