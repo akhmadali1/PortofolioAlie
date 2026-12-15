@@ -1,0 +1,14 @@
+# Akhmad Ali Ernawan
+
+> Software Engineer (Backend and Full Stack) based in Karawaci, Banten, Indonesia. Over 4 years of experience building backend systems and full-stack applications in banking, ERP and consumer health, with Golang, Java (Spring), REST API design, microservices and database design. Holds a Bachelor of Computer Science from Bina Nusantara University (GPA 3.60/4.00, 2020-2024).
+
+## Quick facts
+- Current role: Software Engineer at PT Bank OCBC NISP Tbk (Aug 2026 - present)
+- Previous: Software Engineer at PT Tribuana Global Group (May 2024 - Aug 2026); Application Developer at Kalbe Consumer Health (Feb 2023 - Feb 2024)
+- Core stack: Golang (Gin, GORM), Java 8/25 (Spring), PostgreSQL, MSSQL, REST APIs, microservices, event-driven architecture
+- Frontend: Vue 3, React.js, Next.js, TypeScript
+- Contact: see the CV page or LinkedIn (https://linkedin.com/in/akhmad-ali-ernawan-2a8664190)
+
+## Pages
+- [CV (web)](https://akhmadali1.github.io/PortofolioAlie/): full three-page CV with summary, education, skills, work experience and projects
+- [CV (PDF)](https://akhmadali1.github.io/PortofolioAlie/cv_akhmad_ali_ernawan_software_engineer.pdf): downloadable PDF version
